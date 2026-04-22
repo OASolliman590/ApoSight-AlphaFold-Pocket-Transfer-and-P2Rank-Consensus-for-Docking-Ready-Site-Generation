@@ -1,0 +1,12 @@
+name: af-pocket
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.9
+  - biotite
+  - tmtools
+  - pandas
+  - pyyaml
+  - requests
+  - openpyxl

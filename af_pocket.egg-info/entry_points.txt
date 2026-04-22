@@ -1,0 +1,2 @@
+[console_scripts]
+af-pocket = af_pocket.cli:main

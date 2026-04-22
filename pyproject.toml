@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "af-pocket"
+version = "0.1.0"
+description = "AlphaFold Pocket Transfer & Prediction Tool"
+requires-python = ">=3.9"
+dependencies = [
+    "biotite",
+    "tmtools",
+    "pandas",
+    "pyyaml",
+    "requests",
+    "openpyxl"
+]
+
+[project.scripts]
+af-pocket = "af_pocket.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["af_pocket*"]
