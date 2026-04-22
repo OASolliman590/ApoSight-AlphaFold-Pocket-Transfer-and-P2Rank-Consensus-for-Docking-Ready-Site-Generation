@@ -88,6 +88,28 @@ Quickly query the RCSB API for a given AlphaFold sequence and see the homologous
 af-pocket search-template --af path/to/AF-model.pdb --top 5
 ```
 
+### 4. AlphaFold Model Assessment (`assess`)
+
+If you want to assess raw AlphaFold model outputs (like `.json` pLDDT and PAE scores), generate interactive 3D visualizations with Py3DMol, and identify the best output models, use the `assess` tool:
+
+```bash
+# Auto-select the best model and generate 3D visualizations for a specific AF target directory
+af-pocket assess --target_dir ./AF-Run-Directory --select_model best --generate_3d
+
+# Interactively select a model from all outputs
+af-pocket assess --target_dir ./AF-Run-Directory --select_model interactive
+
+# Process an entire folder containing multiple AlphaFold target directories
+af-pocket assess --target_dir ./All-AF-Runs --process_all --generate_3d
+```
+
+**Options:**
+- `--target_dir`: Path to the AlphaFold output directory or base directory.
+- `--output_dir`: Where to save the plots and reports.
+- `--select_model`: `best` or `interactive`.
+- `--generate_3d`: Produces an interactive HTML visualization.
+- `--process_all`: Iterates through all nested AF outputs.
+
 ## Integration with `8-PDB-Prepare-Wizard`
 
 The primary goal of `af-pocket` is to feed seamlessly into the `8-PDB-Prepare-Wizard` pipeline. 
