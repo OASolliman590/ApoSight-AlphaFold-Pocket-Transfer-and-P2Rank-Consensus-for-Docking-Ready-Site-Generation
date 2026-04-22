@@ -1,6 +1,6 @@
 import pytest
-from af_pocket.schema import SiteRow
-from af_pocket.consensus import reconcile
+from aposight.schema import SiteRow
+from aposight.consensus import reconcile
 
 def create_row(site_id: str, cx: float, residues: str) -> SiteRow:
     return SiteRow(

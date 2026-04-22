@@ -1,7 +1,7 @@
 from typing import List, Optional, Tuple
 import numpy as np
 
-from af_pocket.schema import SiteRow
+from aposight.schema import SiteRow
 
 def parse_pocket_residues(residues_str: str) -> set:
     if not residues_str:

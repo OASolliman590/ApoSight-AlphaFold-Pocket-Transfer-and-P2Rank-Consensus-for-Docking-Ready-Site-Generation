@@ -4,7 +4,7 @@ from typing import Optional
 
 import requests
 
-CACHE_DIR = Path.home() / ".cache" / "af_pocket" / "pdb"
+CACHE_DIR = Path.home() / ".cache" / "aposight" / "pdb"
 
 def fetch_pdb(pdb_id: str, cache_dir: Optional[Path] = None) -> Path:
     """

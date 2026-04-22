@@ -1,0 +1,2 @@
+[console_scripts]
+aposight = aposight.cli:main

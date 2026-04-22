@@ -1,4 +1,4 @@
-name: af-pocket
+name: aposight
 channels:
   - conda-forge
   - defaults

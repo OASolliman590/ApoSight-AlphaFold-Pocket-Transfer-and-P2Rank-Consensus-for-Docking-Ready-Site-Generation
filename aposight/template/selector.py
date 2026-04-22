@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import List, Optional
-from af_pocket.template.search import TemplateCandidate
+from aposight.template.search import TemplateCandidate
 
 @dataclass
 class SelectionResult:

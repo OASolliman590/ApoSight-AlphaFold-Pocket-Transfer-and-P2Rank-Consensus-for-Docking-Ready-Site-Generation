@@ -4,8 +4,8 @@ import shutil
 from pathlib import Path
 from typing import List, Optional
 
-from af_pocket.errors import RefusalError
-from af_pocket.p2rank.parser import P2RankPocket, parse_p2rank_predictions
+from aposight.errors import RefusalError
+from aposight.p2rank.parser import P2RankPocket, parse_p2rank_predictions
 
 class P2RankRunner:
     def __init__(self, binary_path: str = "prank"):

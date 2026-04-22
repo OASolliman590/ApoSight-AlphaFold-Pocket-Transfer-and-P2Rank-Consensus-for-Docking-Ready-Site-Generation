@@ -3,10 +3,10 @@ import sys
 from pathlib import Path
 import json
 
-from af_pocket.report import write_sidecar
+from aposight.report import write_sidecar
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="AlphaFold Pocket Transfer & Prediction Tool")
+    parser = argparse.ArgumentParser(description="ApoSight: AlphaFold Pocket Transfer & Prediction Tool")
     subparsers = parser.add_subparsers(dest="command", required=True)
     
     run_parser = subparsers.add_parser("run")
@@ -41,7 +41,7 @@ def main():
     args = parse_args()
     if args.command == "run":
         args.out.mkdir(parents=True, exist_ok=True)
-        print(f"Running af-pocket in {args.mode} mode on {args.af}")
+        print(f"Running aposight in {args.mode} mode on {args.af}")
         
         # Load AF structure
         import biotite.structure.io.pdb as pdb
@@ -76,8 +76,8 @@ def main():
                 pocket_residues="4,5,6"
             )
             
-        from af_pocket.consensus import reconcile
-        from af_pocket.schema import write_csv, write_excel
+        from aposight.consensus import reconcile
+        from aposight.schema import write_csv, write_excel
         
         rows = reconcile(template_row, p2rank_row)
         
@@ -101,7 +101,7 @@ def main():
         
     elif args.command == "assess":
         import logging
-        from af_pocket.assess import run_assessment, find_alphafold_directories
+        from aposight.assess import run_assessment, find_alphafold_directories
         
         if args.verbose:
             logging.getLogger().setLevel(logging.DEBUG)

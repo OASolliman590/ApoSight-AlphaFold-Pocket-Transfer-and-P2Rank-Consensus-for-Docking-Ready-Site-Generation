@@ -1,8 +1,8 @@
-# Implementation Plan: AlphaFold Pocket Transfer & Prediction Tool
+# Implementation Plan: ApoSight: AlphaFold Pocket Transfer & Prediction Tool
 
 ## Scope
 
-Build a standalone Python CLI + library (`af-pocket`) that, given an AlphaFold
+Build a standalone Python CLI + library (`aposight`) that, given an AlphaFold
 PDB, emits a docking-ready site row matching the schema consumed by
 `8-PDB-Prepare-Wizard/docking/preparation/pairlist_builder.py`. The tool
 supports three modes — template transfer (preferred when a holo homologue
@@ -13,9 +13,9 @@ provenance. No wizard code changes are required.
 
 ```
 25-ALphafold_issue/
-  af_pocket/
+  aposight/
     __init__.py
-    cli.py                # argparse entrypoint: `af-pocket run|batch|search-template`
+    cli.py                # argparse entrypoint: `aposight run|batch|search-template`
     config.py             # YAML + CLI merge, defaults, validation
     schema.py             # site row dataclass + CSV/Excel writer (wizard-compatible)
     template/
@@ -42,7 +42,7 @@ provenance. No wizard code changes are required.
     test_consensus.py
     test_schema_compat.py # writes CSV → loads via wizard import
     test_cli.py
-  specs/001-af-pocket-transfer/
+  specs/001-aposight-transfer/
     spec.md
     plan.md
     tasks.md
@@ -130,9 +130,9 @@ provenance. No wizard code changes are required.
    available → emit that one row unchanged.
 
 9. **CLI shape.** Subcommands:
-   - `af-pocket run --af PATH [--template PDB_ID|PATH|auto] [--mode MODE] [--strict] [--config YAML] [--out DIR]`
-   - `af-pocket batch --manifest TSV [--strict] [--out DIR]`
-   - `af-pocket search-template --af PATH [--top K]` (shortlist only, no alignment)
+   - `aposight run --af PATH [--template PDB_ID|PATH|auto] [--mode MODE] [--strict] [--config YAML] [--out DIR]`
+   - `aposight batch --manifest TSV [--strict] [--out DIR]`
+   - `aposight search-template --af PATH [--top K]` (shortlist only, no alignment)
 
    Global flags cover all tunables from FR-012. A `--dry-run` flag prints the
    resolved config without running. `--strict` toggles the FR-016 behavior.
@@ -140,7 +140,7 @@ provenance. No wizard code changes are required.
 
 10. **Determinism.** No randomness. Residue ordering is sorted by (chain,
     resnum). Floats rounded in the writer, not silently in arithmetic. Tool
-    versions (af-pocket, biotite, tmtools, prank) are captured in the sidecar.
+    versions (aposight, biotite, tmtools, prank) are captured in the sidecar.
 
 11. **Sidecar JSON.** `report.py` builds a single JSON per run with a stable
     key order: `inputs`, `resolved_config`, `template`, `alignment`,
@@ -167,7 +167,7 @@ provenance. No wizard code changes are required.
     - Schema compatibility test imports the wizard and round-trips a CSV.
 
 14. **Packaging.** `pyproject.toml` with entry point
-    `af-pocket = af_pocket.cli:main`. `environment.yml` pins biotite,
+    `aposight = aposight.cli:main`. `environment.yml` pins biotite,
     tmtools, pandas, pyyaml, requests, and documents P2Rank + JVM as
     external runtime requirements (not conda-managed). README documents the
     P2Rank install step and points at `rdk/p2rank`.

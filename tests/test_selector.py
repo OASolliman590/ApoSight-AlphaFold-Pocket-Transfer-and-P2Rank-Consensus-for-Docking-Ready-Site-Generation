@@ -1,5 +1,5 @@
-from af_pocket.template.search import TemplateCandidate
-from af_pocket.template.selector import decide
+from aposight.template.search import TemplateCandidate
+from aposight.template.selector import decide
 
 def test_selector_auto_pick():
     shortlist = [

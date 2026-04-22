@@ -1,9 +1,9 @@
 import numpy as np
 import biotite.structure as struc
 import pytest
-from af_pocket.align.tmalign import align
-from af_pocket.align.two_pass import align_two_pass
-from af_pocket.errors import RefusalError
+from aposight.align.tmalign import align
+from aposight.align.two_pass import align_two_pass
+from aposight.errors import RefusalError
 
 def create_dummy_structure(length: int = 50, start_coord: np.ndarray = None) -> struc.AtomArray:
     if start_coord is None:

@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 import biotite.structure as struc
 
-from af_pocket.box import compute_from_coords
-from af_pocket.confidence import mean_plddt_over_residues, assign_confidence
+from aposight.box import compute_from_coords
+from aposight.confidence import mean_plddt_over_residues, assign_confidence
 
 def test_compute_box_from_coords():
     coords = np.array([

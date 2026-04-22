@@ -1,4 +1,4 @@
-# Closeout: AlphaFold Pocket Transfer & Prediction Tool
+# Closeout: ApoSight: AlphaFold Pocket Transfer & Prediction Tool
 
 ## Test Suite Execution
 
@@ -43,8 +43,8 @@ tests/test_selector.py::test_selector_strict PASSED                             
 
 ## Acceptance Criteria Verification
 
-1. `af-pocket run` produces compatible CSV/Excel rows: Verified by `tests/test_schema_compat.py::test_schema_compat` which imports the wizard's actual parsing logic.
-2. Sidecar JSON logic implemented and wired to the schema: Verified by `af_pocket.report.write_sidecar` module logic.
+1. `aposight run` produces compatible CSV/Excel rows: Verified by `tests/test_schema_compat.py::test_schema_compat` which imports the wizard's actual parsing logic.
+2. Sidecar JSON logic implemented and wired to the schema: Verified by `aposight.report.write_sidecar` module logic.
 3. P2Rank run/parsing: Verified by `tests/test_p2rank.py::test_parse_p2rank_predictions`.
 4. Consensus mode agreement/disagreement logic: Verified by `tests/test_consensus.py` (all tests).
 5. Two-pass alignment tightness: Verified by `tests/test_align.py::test_align_two_pass` (asserts Pass-2 RMSD < Pass-1 RMSD).

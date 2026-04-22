@@ -1,8 +1,8 @@
-# Tasks: AlphaFold Pocket Transfer & Prediction Tool
+# Tasks: ApoSight: AlphaFold Pocket Transfer & Prediction Tool
 
 ## M0 — Project skeleton
-- [ ] Create `af_pocket/` package layout and empty modules per `plan.md`.
-- [ ] Add `pyproject.toml` with `af-pocket` console entry point.
+- [ ] Create `aposight/` package layout and empty modules per `plan.md`.
+- [ ] Add `pyproject.toml` with `aposight` console entry point.
 - [ ] Add `environment.yml` pinning biotite, tmtools, pandas, pyyaml, requests.
 - [ ] Wire `8-PDB-Prepare-Wizard` as an editable/import-path dependency and
       verify `from docking.preparation import pairlist_builder` succeeds in a
@@ -44,7 +44,7 @@
 ## M5 — Template-mode end-to-end
 - [ ] Wire holo extraction → two-pass align → transform ligand → box.compute
       → confidence → `SiteRow`.
-- [ ] CLI: `af-pocket run --af model.pdb --template 1ABC --mode template`.
+- [ ] CLI: `aposight run --af model.pdb --template 1ABC --mode template`.
 - [ ] End-to-end test on bundled fixture: produces one schema-matching row +
       sidecar JSON with RMSD, TM-score, mean pLDDT, residue list.
 
@@ -72,7 +72,7 @@
 - [ ] Implement strict-mode interactive picker that wraps the wizard's
       confirmation UX; batch + `--strict` skips rows without explicit
       templates and logs the skip reason.
-- [ ] CLI: `af-pocket search-template --af model.pdb --top K` prints a
+- [ ] CLI: `aposight search-template --af model.pdb --top K` prints a
       shortlist; `run --template auto` invokes the guardrail policy;
       `--strict`, `--identity-floor`, `--separation-gap` flags added.
 - [ ] Unit tests for `selector.decide`:
@@ -95,7 +95,7 @@
       byte-identical CSV and JSON (after version-field masking).
 
 ## M10 — Batch mode
-- [ ] Implement `af-pocket batch --manifest TSV`: one row per AF target +
+- [ ] Implement `aposight batch --manifest TSV`: one row per AF target +
       optional template; merged CSV + per-target sidecars + run log.
 - [ ] Integration test with a 3-target fixture manifest.
 
@@ -108,7 +108,7 @@
 
 ## M12 — Closeout
 - [ ] Run full test suite, record command + output in
-      `specs/001-af-pocket-transfer/closeout.md`.
+      `specs/001-aposight-transfer/closeout.md`.
 - [ ] Confirm every acceptance criterion from `spec.md` (1–15) has at least
       one passing test referenced in closeout notes.
 - [ ] Tag v0.1.0, update `CHANGELOG.md` listing delivered FRs and the

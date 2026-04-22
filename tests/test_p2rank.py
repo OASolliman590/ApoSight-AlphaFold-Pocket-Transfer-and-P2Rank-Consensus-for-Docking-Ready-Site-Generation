@@ -2,8 +2,8 @@ import pytest
 from pathlib import Path
 import numpy as np
 
-from af_pocket.p2rank.parser import parse_p2rank_predictions
-from af_pocket.p2rank.runner import P2RankRunner
+from aposight.p2rank.parser import parse_p2rank_predictions
+from aposight.p2rank.runner import P2RankRunner
 
 def test_parse_p2rank_predictions():
     mock_file = Path("tests/p2rank_mock/1ABC_predictions.csv")

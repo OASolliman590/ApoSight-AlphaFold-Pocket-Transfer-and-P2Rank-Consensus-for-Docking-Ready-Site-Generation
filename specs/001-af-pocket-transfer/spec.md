@@ -1,4 +1,4 @@
-# Feature Specification: AlphaFold Pocket Transfer & Prediction Tool
+# Feature Specification: ApoSight: AlphaFold Pocket Transfer & Prediction Tool
 
 ## Context
 
@@ -78,7 +78,7 @@ wizard's ligand-picker UX and site schema as a library dependency.
   configurable threshold (default 70), the output row must be flagged with a
   `confidence=low` column value and the CLI must print a warning.
 - FR-011: The CLI must support a single-shot invocation
-  (`af-pocket run --af <pdb> [--template <pdb_id|path>] [--mode auto|template|p2rank|consensus]`)
+  (`aposight run --af <pdb> [--template <pdb_id|path>] [--mode auto|template|p2rank|consensus]`)
   as well as a batch mode accepting a manifest of AF models + optional
   templates.
 - FR-012: All tunable thresholds (alignment radius, box buffer, pLDDT cutoff,
@@ -122,11 +122,11 @@ wizard's ligand-picker UX and site schema as a library dependency.
 
 ## Acceptance Criteria
 
-1. `af-pocket run --af model.pdb --template 1ABC` produces one CSV row whose
+1. `aposight run --af model.pdb --template 1ABC` produces one CSV row whose
    columns load without modification into `pairlist_builder.load_sites()`.
 2. The same invocation produces a sidecar JSON containing TM-score, RMSD, mean
    pLDDT over the pocket, and the residue list.
-3. `af-pocket run --af model.pdb --mode p2rank` runs P2Rank, parses results,
+3. `aposight run --af model.pdb --mode p2rank` runs P2Rank, parses results,
    and emits a schema-matching row with `site_id=p2rank_top1`.
 4. `--mode consensus` on a test case with overlapping pockets emits exactly one
    row; on a test case with disagreeing pockets emits two rows with distinct

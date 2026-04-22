@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from af_pocket.schema import SiteRow, write_excel
+from aposight.schema import SiteRow, write_excel
 
 # Add the wizard to PYTHONPATH so we can test compatibility
 WIZARD_PATH = Path(__file__).parent.parent.parent / "8-PDB-Prepare-Wizard"

@@ -1,6 +1,6 @@
-# AlphaFold Pocket Transfer & Prediction Tool (`af-pocket`)
+# ApoSight: AlphaFold Pocket Transfer & Prediction Tool (`aposight`)
 
-`af-pocket` is a standalone Python CLI and library designed to bridge the gap between apo AlphaFold (AF) predicted structures and downstream molecular docking pipelines (such as `8-PDB-Prepare-Wizard`). Because AlphaFold models lack annotated binding sites, `af-pocket` autonomously defines a docking-ready grid box by either transferring a pocket from a homologous holo structure or predicting one *de novo* using P2Rank.
+`aposight` is a standalone Python CLI and library designed to bridge the gap between apo AlphaFold (AF) predicted structures and downstream molecular docking pipelines (such as `8-PDB-Prepare-Wizard`). Because AlphaFold models lack annotated binding sites, `aposight` autonomously defines a docking-ready grid box by either transferring a pocket from a homologous holo structure or predicting one *de novo* using P2Rank.
 
 The output perfectly matches the schema required by the `8-PDB-Prepare-Wizard` (`excel_sites.py` / `pairlist_builder.py`), allowing you to directly inject AF targets into your existing docking workflows without any manual GUI preparation.
 
@@ -15,7 +15,7 @@ The output perfectly matches the schema required by the `8-PDB-Prepare-Wizard` (
 
 ## Installation
 
-`af-pocket` requires Python 3.9+ and relies on `biotite` and `tmtools` for lightweight, PyMOL-free structural parsing and alignment.
+`aposight` requires Python 3.9+ and relies on `biotite` and `tmtools` for lightweight, PyMOL-free structural parsing and alignment.
 
 ### 1. Install via Conda (Recommended)
 
@@ -23,7 +23,7 @@ An `environment.yml` is provided for easy setup:
 
 ```bash
 conda env create -f environment.yml
-conda activate af-pocket
+conda activate aposight
 pip install -e .
 ```
 
@@ -34,7 +34,7 @@ P2Rank is an external Java application and is required if you intend to use `--m
 1. Download P2Rank from [its GitHub repository](https://github.com/rdk/p2rank).
 2. Extract it to a directory on your machine.
 3. Ensure you have Java (JRE 11+) installed.
-4. Add the P2Rank installation directory to your system's `PATH` so the `prank` binary can be found by `af-pocket`.
+4. Add the P2Rank installation directory to your system's `PATH` so the `prank` binary can be found by `aposight`.
 
 ```bash
 export PATH="/path/to/p2rank_2.4.1:$PATH"
@@ -42,26 +42,26 @@ export PATH="/path/to/p2rank_2.4.1:$PATH"
 
 ## Usage
 
-The CLI is invoked via `af-pocket`. It has three primary subcommands: `run`, `batch`, and `search-template`.
+The CLI is invoked via `aposight`. It has three primary subcommands: `run`, `batch`, and `search-template`.
 
 ### 1. Single Target Run (`run`)
 
 Transfer a pocket from a specific holo PDB ID to an AlphaFold model:
 
 ```bash
-af-pocket run --af path/to/AF-model.pdb --template 1ABC --mode template --out ./results
+aposight run --af path/to/AF-model.pdb --template 1ABC --mode template --out ./results
 ```
 
 Run in **consensus** mode (attempts both template search and P2Rank, then reconciles):
 
 ```bash
-af-pocket run --af path/to/AF-model.pdb --template auto --mode consensus --out ./results
+aposight run --af path/to/AF-model.pdb --template auto --mode consensus --out ./results
 ```
 
 Run purely via **P2Rank** (de novo):
 
 ```bash
-af-pocket run --af path/to/AF-model.pdb --mode p2rank --out ./results
+aposight run --af path/to/AF-model.pdb --mode p2rank --out ./results
 ```
 
 **Options:**
@@ -76,7 +76,7 @@ af-pocket run --af path/to/AF-model.pdb --mode p2rank --out ./results
 Process a manifest of multiple AF models and templates at once.
 
 ```bash
-af-pocket batch --manifest targets.tsv --out ./batch_results
+aposight batch --manifest targets.tsv --out ./batch_results
 ```
 *(Note: Batch manifest structure expects columns for at least `af_path` and optionally `template_id`)*.
 
@@ -85,7 +85,7 @@ af-pocket batch --manifest targets.tsv --out ./batch_results
 Quickly query the RCSB API for a given AlphaFold sequence and see the homologous candidates that contain drug-like ligands, without actually running the alignment.
 
 ```bash
-af-pocket search-template --af path/to/AF-model.pdb --top 5
+aposight search-template --af path/to/AF-model.pdb --top 5
 ```
 
 ### 4. AlphaFold Model Assessment (`assess`)
@@ -94,13 +94,13 @@ If you want to assess raw AlphaFold model outputs (like `.json` pLDDT and PAE sc
 
 ```bash
 # Auto-select the best model and generate 3D visualizations for a specific AF target directory
-af-pocket assess --target_dir ./AF-Run-Directory --select_model best --generate_3d
+aposight assess --target_dir ./AF-Run-Directory --select_model best --generate_3d
 
 # Interactively select a model from all outputs
-af-pocket assess --target_dir ./AF-Run-Directory --select_model interactive
+aposight assess --target_dir ./AF-Run-Directory --select_model interactive
 
 # Process an entire folder containing multiple AlphaFold target directories
-af-pocket assess --target_dir ./All-AF-Runs --process_all --generate_3d
+aposight assess --target_dir ./All-AF-Runs --process_all --generate_3d
 ```
 
 **Options:**
@@ -112,9 +112,9 @@ af-pocket assess --target_dir ./All-AF-Runs --process_all --generate_3d
 
 ## Integration with `8-PDB-Prepare-Wizard`
 
-The primary goal of `af-pocket` is to feed seamlessly into the `8-PDB-Prepare-Wizard` pipeline. 
+The primary goal of `aposight` is to feed seamlessly into the `8-PDB-Prepare-Wizard` pipeline. 
 
-When you execute `af-pocket run`, it generates two primary catalog files in your `--out` directory:
+When you execute `aposight run`, it generates two primary catalog files in your `--out` directory:
 1. `*_sites.csv`
 2. `*_sites.xlsx`
 
@@ -122,15 +122,15 @@ These files contain the exact columns required by the wizard: `pdb_id`, `selecte
 
 ### Step-by-Step Injection
 
-1. **Run `af-pocket`** on your AlphaFold targets to generate the sites.
+1. **Run `aposight`** on your AlphaFold targets to generate the sites.
 2. **Move or Append the Excel Output:** You can take the generated `*_sites.xlsx` and place it in your wizard's project directory, or copy its `Summary` sheet rows directly into your master `multi_pdb_analysis.xlsx` catalog.
 3. **Run the Wizard:** Execute the `8-PDB-Prepare-Wizard` as you normally would. 
    
-Because `af-pocket` guarantees the data contract expected by `docking/preparation/excel_sites.py` and `pairlist_builder.py`, the wizard will recognize your AlphaFold models, read the transferred/predicted grid box centers and sizes, and successfully generate your Autodock/Vina `pairlist.csv` and `pair_intent.csv` files without failing due to missing coordinates.
+Because `aposight` guarantees the data contract expected by `docking/preparation/excel_sites.py` and `pairlist_builder.py`, the wizard will recognize your AlphaFold models, read the transferred/predicted grid box centers and sizes, and successfully generate your Autodock/Vina `pairlist.csv` and `pair_intent.csv` files without failing due to missing coordinates.
 
 ## Output Files
 
-For every target, `af-pocket` generates:
+For every target, `aposight` generates:
 
 1. **`*_sites.csv`**: Raw CSV format of the docking sites.
 2. **`*_sites.xlsx`**: OpenPyXL-generated workbook containing a `Summary` sheet matching the wizard's specification.

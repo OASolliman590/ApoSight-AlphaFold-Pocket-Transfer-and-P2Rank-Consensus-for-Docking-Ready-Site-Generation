@@ -3,7 +3,7 @@
 ## [0.1.0] - 2026-04-21
 
 ### Added
-- Standalone CLI `af-pocket` to transfer docking-ready sites to apo AlphaFold models from holo structures.
+- Standalone CLI `aposight` to transfer docking-ready sites to apo AlphaFold models from holo structures.
 - Support for `biotite` and `tmtools` as a lightweight parsing/alignment backend, removing PyMOL dependency.
 - Two-pass alignment strategy (global backbone, then local pocket restricted backbone).
 - Implementation of the `SiteRow` schema directly compatible with `8-PDB-Prepare-Wizard` ingestion formats (`excel_sites.py` and `pairlist_builder.py`).

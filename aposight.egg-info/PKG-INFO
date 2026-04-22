@@ -1,0 +1,15 @@
+Metadata-Version: 2.4
+Name: aposight
+Version: 0.1.0
+Summary: ApoSight: AlphaFold Pocket Transfer & Prediction Tool
+Requires-Python: >=3.9
+Requires-Dist: biotite
+Requires-Dist: tmtools
+Requires-Dist: pandas
+Requires-Dist: pyyaml
+Requires-Dist: requests
+Requires-Dist: openpyxl
+Requires-Dist: numpy>=1.21.0
+Requires-Dist: matplotlib>=3.5.0
+Requires-Dist: seaborn>=0.11.0
+Requires-Dist: tqdm>=4.62.0

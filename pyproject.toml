@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "af-pocket"
+name = "aposight"
 version = "0.1.0"
-description = "AlphaFold Pocket Transfer & Prediction Tool"
+description = "ApoSight: AlphaFold Pocket Transfer & Prediction Tool"
 requires-python = ">=3.9"
 dependencies = [
     "biotite",
@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [project.scripts]
-af-pocket = "af_pocket.cli:main"
+aposight = "aposight.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["af_pocket*"]
+include = ["aposight*"]
