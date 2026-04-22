@@ -25,6 +25,16 @@ def parse_args():
     search_parser.add_argument("--af", required=True, type=Path)
     search_parser.add_argument("--top", type=int, default=5)
     
+    assess_parser = subparsers.add_parser("assess", help="Assess AlphaFold results")
+    assess_parser.add_argument("--target_dir", type=str, default=".", help="Path to the AlphaFold target directory")
+    assess_parser.add_argument("--output_dir", type=str, default=None, help="Output directory for results")
+    assess_parser.add_argument("--select_model", type=str, default="best", choices=["best", "interactive"], help="Model selection mode")
+    assess_parser.add_argument("--selected_rank", type=int, default=None, help="Explicitly select model by rank")
+    assess_parser.add_argument("--generate_3d", action="store_true", help="Generate interactive 3D HTML visualizations")
+    assess_parser.add_argument("--top_n", type=int, default=5, help="Number of top models to plot")
+    assess_parser.add_argument("--process_all", action="store_true", help="Process all AlphaFold subdirectories recursively")
+    assess_parser.add_argument("--verbose", action="store_true", help="Enable verbose logging")
+    
     return parser.parse_args()
 
 def main():
@@ -88,6 +98,50 @@ def main():
         
     elif args.command == "search-template":
         print(f"Searching templates for {args.af} (top {args.top})")
+        
+    elif args.command == "assess":
+        import logging
+        from af_pocket.assess import run_assessment, find_alphafold_directories
+        
+        if args.verbose:
+            logging.getLogger().setLevel(logging.DEBUG)
+
+        base_dir = Path(args.target_dir).resolve()
+
+        if args.process_all:
+            # Find all AF directories
+            af_dirs = find_alphafold_directories(base_dir)
+            if not af_dirs:
+                print(f"No AlphaFold directories found under {base_dir}")
+                return 1
+
+            print(f"Found {len(af_dirs)} AlphaFold directories")
+            success_count = 0
+            for af_dir in af_dirs:
+                out_dir = af_dir / "assessment_output"
+                result = run_assessment(
+                    target_dir=af_dir,
+                    output_dir=out_dir,
+                    select_model=args.select_model,
+                    selected_rank=args.selected_rank,
+                    generate_3d=args.generate_3d,
+                    top_n=args.top_n,
+                )
+                if result is not None:
+                    success_count += 1
+            print(f"Processed {success_count}/{len(af_dirs)} directories successfully")
+        else:
+            out_dir = Path(args.output_dir) if args.output_dir else base_dir / "assessment_output"
+            result = run_assessment(
+                target_dir=base_dir,
+                output_dir=out_dir,
+                select_model=args.select_model,
+                selected_rank=args.selected_rank,
+                generate_3d=args.generate_3d,
+                top_n=args.top_n,
+            )
+            if result is None:
+                return 1
         
     return 0
 

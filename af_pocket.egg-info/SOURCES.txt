@@ -1,6 +1,7 @@
 README.md
 pyproject.toml
 af_pocket/__init__.py
+af_pocket/assess.py
 af_pocket/box.py
 af_pocket/cli.py
 af_pocket/confidence.py

@@ -9,3 +9,7 @@ Requires-Dist: pandas
 Requires-Dist: pyyaml
 Requires-Dist: requests
 Requires-Dist: openpyxl
+Requires-Dist: numpy>=1.21.0
+Requires-Dist: matplotlib>=3.5.0
+Requires-Dist: seaborn>=0.11.0
+Requires-Dist: tqdm>=4.62.0

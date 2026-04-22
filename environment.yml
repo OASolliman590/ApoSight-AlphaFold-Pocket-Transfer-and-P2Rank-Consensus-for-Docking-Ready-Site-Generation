@@ -10,3 +10,7 @@ dependencies:
   - pyyaml
   - requests
   - openpyxl
+  - numpy
+  - matplotlib
+  - seaborn
+  - tqdm
