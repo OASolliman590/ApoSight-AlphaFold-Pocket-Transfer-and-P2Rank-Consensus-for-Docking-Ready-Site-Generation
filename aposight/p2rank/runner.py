@@ -8,8 +8,9 @@ from aposight.errors import RefusalError
 from aposight.p2rank.parser import P2RankPocket, parse_p2rank_predictions
 
 class P2RankRunner:
-    def __init__(self, binary_path: str = "prank"):
+    def __init__(self, binary_path: str = "prank", profile: str = "alphafold"):
         self.binary_path = binary_path
+        self.profile = profile
         
     def predict(self, pdb_path: Path, work_dir: Optional[Path] = None, top_n: int = 1) -> List[P2RankPocket]:
         """
@@ -17,6 +18,11 @@ class P2RankRunner:
         """
         if not shutil.which(self.binary_path):
             raise RuntimeError(f"P2Rank binary not found: {self.binary_path}")
+
+        # Ensure parent work directory exists when provided.
+        # P2Rank execution uses a TemporaryDirectory under this path.
+        if work_dir is not None:
+            Path(work_dir).mkdir(parents=True, exist_ok=True)
             
         with tempfile.TemporaryDirectory(dir=work_dir) as tmpdir:
             tmpdir_path = Path(tmpdir)
@@ -25,6 +31,7 @@ class P2RankRunner:
                 self.binary_path,
                 "predict",
                 "-f", str(pdb_path),
+                "-c", self.profile,
                 "-o", str(tmpdir_path)
             ]
             

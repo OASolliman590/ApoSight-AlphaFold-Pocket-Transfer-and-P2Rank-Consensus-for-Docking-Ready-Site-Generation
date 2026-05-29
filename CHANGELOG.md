@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Template-mode artifact export: `*_transferred_ligand.pdb` written in AF frame for downstream relaxation workflows.
+- OpenMM helper script `examples/relax_for_docking.py` for restrained minimization with frozen ligand dummy spheres.
+- NMRbox orchestration helper `examples/nmrwrap_relax.py` for one-command `push + submit + optional pull`.
+
 ## [0.1.0] - 2026-04-21
 
 ### Added

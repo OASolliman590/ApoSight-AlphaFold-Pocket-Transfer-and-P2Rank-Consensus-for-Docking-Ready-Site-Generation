@@ -8,8 +8,10 @@ The output perfectly matches the schema required by the `8-PDB-Prepare-Wizard` (
 
 - **Two-Pass Alignment:** Mitigates the "global-alignment smears the pocket" issue. It first performs a global TM-align between the AF model and the holo template, then performs a second, localized superposition strictly on the backbone atoms of the pocket residues.
 - **De Novo Prediction:** Seamlessly shells out to [P2Rank](https://github.com/rdk/p2rank) when no holo templates are available.
-- **Consensus Scoring:** When both a template and a P2Rank prediction are available, it reconciles the two. If they agree (by distance or Jaccard index), it emits a highly confident `consensus` site. If they disagree, it emits both for downstream evaluation.
-- **Confidence Metrics:** Preserves AlphaFold's pLDDT confidence scores, mapping them to the transferred pocket residues to warn you if a pocket sits in an unstructured/disordered region.
+- **Consensus Scoring (Strong vs Weak):** When both template and P2Rank are available, `aposight` distinguishes `consensus_strong` (distance AND Jaccard agreement) from `consensus_weak` (distance OR Jaccard agreement). You can force strict AND-only behavior.
+- **Confidence Metrics:** Preserves AlphaFold pLDDT metrics and supports PAE-based pocket-validity filtering so high-pLDDT but high-PAE pockets can be down-weighted.
+- **Post-Transfer Clash Audit:** Reports steric clashes between transferred ligand heavy atoms and apo backbone heavy atoms (default clash cutoff 1.5 A).
+- **Transferred Ligand Artifact:** In template mode, writes the transferred ligand coordinates in AF frame as `<target>_transferred_ligand.pdb` for downstream relaxation.
 - **Guardrail Policies:** Employs strict sequence identity floors and separation gaps to prevent silently auto-picking poor homologous templates.
 - **Rich Provenance:** Emits a deterministic sidecar JSON on every run capturing full alignment RMSDs, TM-scores, threshold configurations, and template shortlists.
 
@@ -69,6 +71,14 @@ aposight run --af path/to/AF-model.pdb --mode p2rank --out ./results
 - `--template`: A specific PDB ID (e.g., `1ABC`), a path to a local holo PDB, or `auto` to trigger an RCSB sequence search.
 - `--mode`: `template`, `p2rank`, `consensus` (default), or `auto`.
 - `--strict`: Forces interactive interactive confirmation of the template shortlist, mirroring the wizard's picker UX.
+- `--min-tm-score`: TM-score gate for template transfer (default `0.7`; stricter than same-fold `0.5`).
+- `--consensus-require-and`: Disable weak consensus and require distance AND Jaccard agreement.
+- `--min-p2rank-probability`: Minimum P2Rank probability allowed for consensus with template transfer.
+- `--p2rank-profile`: P2Rank profile passed via `-c` (default `alphafold`).
+- `--pae-threshold`: Mean pocket PAE threshold used for pocket validity filtering.
+- `--pae-index-map`: Optional JSON/CSV/TSV map (`residue_id,pae_index`) for non-1-based residue numbering.
+- `--clash-distance`: Steric clash distance cutoff in Angstrom for post-transfer clash audit.
+- `--write-transferred-ligand` / `--no-write-transferred-ligand`: Toggle writing `<target>_transferred_ligand.pdb` in template mode (default: enabled).
 - `--out`: Directory to write the CSV, Excel, and JSON sidecar outputs.
 
 ### 2. Batch Processing (`batch`)
@@ -86,6 +96,12 @@ Quickly query the RCSB API for a given AlphaFold sequence and see the homologous
 
 ```bash
 aposight search-template --af path/to/AF-model.pdb --top 5
+```
+
+Use strict interactive picking:
+
+```bash
+aposight search-template --af path/to/AF-model.pdb --top 5 --strict
 ```
 
 ### 4. AlphaFold Model Assessment (`assess`)
@@ -109,6 +125,17 @@ aposight assess --target_dir ./All-AF-Runs --process_all --generate_3d
 - `--select_model`: `best` or `interactive`.
 - `--generate_3d`: Produces an interactive HTML visualization.
 - `--process_all`: Iterates through all nested AF outputs.
+
+### 5. Site-Recovery Benchmark (`benchmark`)
+
+Run in-repo center-recovery metrics on a prepared table:
+
+```bash
+aposight benchmark --input benchmark_table.csv --name pdbbind_core --out benchmark_report.json
+```
+
+Expected CSV columns:
+`target_id,pred_x,pred_y,pred_z,true_x,true_y,true_z`
 
 ## Integration with `8-PDB-Prepare-Wizard`
 
@@ -139,6 +166,75 @@ For every target, `aposight` generates:
    - The resolved configuration and parameters.
    - Pass-1 and Pass-2 alignment RMSDs and TM-scores.
    - P2Rank scores and ranks.
-   - Mean/Min pLDDT of the pocket residues.
+   - Mean/Min pLDDT and optional mean/max PAE of the pocket residues.
+   - Consensus strength (`strong`, `weak`, or `none`) and P2Rank score/probability when applicable.
+   - Post-transfer steric clash metrics (`clash_count`, `min_clash_distance`, `has_steric_clash`).
    - A `template_selection` block containing the RCSB shortlist, sequence identities, and the guardrail decision (`auto_picked`, `refused_ambiguous`, etc.).
-   - Explicit failure reasons under `warnings` if a run was aborted (e.g., TM-score < 0.5).
+   - Explicit failure reasons under `warnings` if a run was aborted (e.g., TM-score < 0.7).
+4. **`*_transferred_ligand.pdb`** *(template mode, default on)*: The ligand coordinates after two-pass alignment into the AF frame. This file is intended for induced-fit pre-relaxation (for example OpenMM restrained EM on NMRbox).
+
+## Methodological Defaults (Reviewer-Facing)
+
+- **Pocket residue definition (template mode):** Any amino-acid residue with at least one **heavy atom** within **5.0 A** of any ligand heavy atom.
+- **Template ligand auto-selection rule:** Exclude common solvent/additive/ion CCDs (for example `HOH`, `GOL`, `EDO`, `SO4`) and prefer non-blocklisted ligands with at least 8 heavy atoms; fallback is the largest remaining non-solvent hetero residue.
+- **Docking box construction:** Ligand centroid for center + axis-aligned bounding box + symmetric 8 A padding per side, with minimum 16 A edge length.
+- **Alignment gate:** Default `min_tm_score=0.7` for transfer acceptance; configurable when exploratory use needs a looser gate.
+- **Consensus interpretation:** `consensus_strong` is suitable for high-confidence automation. `consensus_weak` is a useful hint but should be treated as lower-confidence evidence.
+
+## Benchmarking Status
+
+Empirical benchmark execution is now supported in-repo via the `aposight benchmark` command (or the helper script at `examples/site_recovery_benchmark.py`) on prepared benchmark tables.
+
+Note: benchmark datasets such as PDBbind have redistribution/licensing constraints, so this repository ships the benchmark runner and reporting path, not bundled proprietary benchmark structure files.
+
+A helper script is included at `examples/site_recovery_benchmark.py` for computing these recovery metrics from a prepared CSV table.
+
+## Optional Pre-Docking Relaxation (OpenMM)
+
+For clash-heavy transferred complexes, run a short restrained minimization before docking:
+
+```bash
+python examples/relax_for_docking.py \
+  --protein results/Target_relaxed_rank_001_alphafold2_model_3_seed_000.pdb \
+  --ligand  results/Target_relaxed_rank_001_alphafold2_model_3_seed_000_transferred_ligand.pdb \
+  --out     results/Target_relaxed_for_docking.pdb \
+  --max-iterations 500 \
+  --platform CUDA
+```
+
+The script:
+- restrains protein backbone (`N`, `CA`, `C`),
+- leaves side chains free,
+- represents ligand heavy atoms as frozen repulsive dummy spheres,
+- writes a relaxed protein PDB for re-running `aposight`.
+
+### NMRbox Shortcut Pattern
+
+```bash
+# local
+nmrwrap push myproj target.pdb target_transferred_ligand.pdb examples/relax_for_docking.py
+nmrwrap submit myproj --gpus 1 --memory 8G --script \
+  "python3.8 relax_for_docking.py --protein target.pdb --ligand target_transferred_ligand.pdb --out target_relaxed.pdb --platform CUDA --max-iterations 500"
+nmrwrap pull myproj target_relaxed.pdb
+
+# local rerun
+aposight run --af target_relaxed.pdb --template auto --mode consensus --strict --out ./results_relaxed
+```
+
+### One-Command NMRbox Wrapper
+
+For repeated use, run the wrapper:
+
+```bash
+python examples/nmrwrap_relax.py \
+  --project myproj \
+  --protein ./results/target.pdb \
+  --ligand  ./results/target_transferred_ligand.pdb \
+  --pull \
+  --local-out ./results/target_relaxed.pdb
+```
+
+Useful flags:
+- `--dry-run`: print commands only
+- `--pull-retries` / `--pull-interval`: control pull polling behavior
+- `--gpus`, `--memory`, `--platform`: tune NMRbox/OpenMM resources
